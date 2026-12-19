@@ -1,5 +1,6 @@
 import hosted
 import archive_ui
+import first_steps
 
 
 def main(*, public):
@@ -19,11 +20,11 @@ def main(*, public):
     HERE=Path(__file__).resolve().parent
     st.set_page_config(page_title='Family Podcast Studio',page_icon='🎙',layout='wide')
     archive_ui.activate(public)
-    st.title('Family Podcast Studio 1.1 — preview')
+    st.title('Family Podcast Studio')
+    first_steps.show()
     if public:
         root = hosted.workspace()
         files = sorted((root/'scripts').glob('*.[cC][sS][vV]'))
-        st.caption('Временная студия · HeyGen через RunComfy · стерео MP3')
         st.info('До обновления страницы сохраните проект в ZIP через боковую панель. '
                 'В архиве нет запросов, сделанных после его создания. Проверьте историю RunComfy перед повтором.')
     else:
@@ -53,8 +54,7 @@ def main(*, public):
     upload = st.file_uploader('Или загрузите другой CSV' if files else 'Загрузите сценарий CSV',
                               type='csv', key='csv_'+root.name if public else 'local_csv')
     if not upload and not selection:
-        st.download_button('Скачать пример CSV', 'type,speaker,text,chapter,background\nspeech,Ведущий,Добро пожаловать!,Начало,none\ncue,,Пауза 1 секунда,Начало,\nspeech,Гость,Рад встрече!,Начало,\n'.encode('utf-8-sig'),
-                           file_name='example.csv', mime='text/csv')
+        st.caption('Нет сценария? В инструкции выше откройте «1. Сценарий» для промпта или «2. Загрузка» для готового CSV.')
         st.stop()
     try:
         name = Path(hosted.csv_name(upload.name) if upload else selection.name).stem
