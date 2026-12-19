@@ -1,0 +1,6 @@
+.streamlit/secrets.toml
+*.sqlite*
+*.mp3
+*.wav
+.env*
+__pycache__/
