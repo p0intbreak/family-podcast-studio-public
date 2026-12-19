@@ -38,6 +38,8 @@ def main(*, public):
                        'его и текст озвучки в RunComfy. Ключ не записывается в настройки.')
         key = st.text_input('RunComfy API Key', value='' if public else os.environ.get('RUNCOMFY_API_KEY',''),
                             type='password', key='api_'+root.name if public else 'local_api')
+        with st.expander('Где взять ключ и пополнить баланс'):
+            first_steps.runcomfy_help()
         if public:
             st.button('Очистить сеанс', on_click=hosted.clear_workspace,
                       help='Удалит временные проекты и ключ из текущего сеанса. Сначала скачайте результаты.')
@@ -117,6 +119,8 @@ def main(*, public):
                                        key=project_id+'mix_'+control)
             st.caption('Приглушение 0 дБ отключает снижение фона. Переходы 0 мс отключают плавность.')
         voices = {}
+        st.markdown('**Голоса персонажей**')
+        st.caption('Имена взяты из столбца speaker вашего CSV. Выберите голос для каждой роли.')
         for index, speaker in enumerate(speakers):
             voices[speaker] = st.selectbox(speaker, settings.CHOICES,
                                           index=settings.CHOICES.index(saved['voices'][index]),
