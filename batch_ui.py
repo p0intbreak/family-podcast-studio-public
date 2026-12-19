@@ -1,4 +1,5 @@
 import hosted
+import archive_ui
 from pathlib import Path
 import streamlit as st
 
@@ -58,6 +59,7 @@ def show(root, scripts, key, *, public=False):
     except Exception:
         st.error('Не удалось открыть пакет. Проверьте CSV, настройки, ревизии и доступ к рабочей папке.')
         return
+    archive_ui.download(root, plan.files)
     numbers = season_numbers(root, files)
     table = [{'№ в сезоне': f'{numbers[t.name]:03d}', '№ в выпуске': track_parts(t.name)[1] or '—', 'Трек': t.name, 'Реплик': len(t.paths),
                  'Готово': sum(p.exists() for p in t.paths.values()),

@@ -1,4 +1,5 @@
 import hosted
+import archive_ui
 
 
 def main(*, public):
@@ -17,13 +18,14 @@ def main(*, public):
 
     HERE=Path(__file__).resolve().parent
     st.set_page_config(page_title='Family Podcast Studio',page_icon='🎙',layout='wide')
+    archive_ui.activate(public)
     st.title('Family Podcast Studio 1.1 — preview')
     if public:
         root = hosted.workspace()
-        files = []
+        files = sorted((root/'scripts').glob('*.[cC][sS][vV]'))
         st.caption('Временная студия · HeyGen через RunComfy · стерео MP3')
-        st.info('Рабочие файлы доступны только в текущем сеансе. Скачайте результат до обновления страницы. '
-                'После потери сеанса история оплаты недоступна. Перед повтором проверьте историю RunComfy.')
+        st.info('До обновления страницы сохраните проект в ZIP через боковую панель. '
+                'В архиве нет запросов, сделанных после его создания. Проверьте историю RunComfy перед повтором.')
     else:
         st.caption('HeyGen · локальное хранение · монтаж FFmpeg')
         scripts = Path(os.environ.get('FAMILY_PODCAST_SCRIPTS', HERE/'scripts'))
@@ -39,7 +41,10 @@ def main(*, public):
             st.button('Очистить сеанс', on_click=hosted.clear_workspace,
                       help='Удалит временные проекты и ключ из текущего сеанса. Сначала скачайте результаты.')
         else:
-            root = st.text_input('Рабочая папка', os.environ.get('FAMILY_PODCAST_PRODUCTION', str(HERE.parent/'Production')))
+            root = st.text_input('Рабочая папка', os.environ.get('FAMILY_PODCAST_PRODUCTION', str(HERE.parent/'Production')), key='local_root')
+            if (Path(root)/'scripts').is_dir():
+                files = sorted((Path(root)/'scripts').glob('*.[cC][sS][vV]'))
+    archive_ui.restore(root, public)
 
     if st.sidebar.toggle('Пакетная генерация выпуска', key='batch_mode'):
         batch_ui.show(root, files, key, public=public)
@@ -308,6 +313,7 @@ def main(*, public):
                 st.caption('Request ID: '+str(job.get('request_id') or 'нет'))
                 if states[i]=='failed' and st.button('Подготовить новый платный запрос',key=f'retry_{i}'):
                     new_revision(i)
+    archive_ui.download(root, {name+'.csv': data}, current, dirty)
     request_plan = [(i, str(path(i)), states[i], used[i]) for i in unique]
     approval = [scope_id, request_plan, attempts, limit, st.session_state.get('run_number', 0)]
     plan_id = hashlib.sha256(json.dumps(approval).encode()).hexdigest()
